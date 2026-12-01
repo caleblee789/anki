@@ -193,17 +193,17 @@ The cloze note type functions differently from regular note types.
 Instead of a customizable number of card types, it has a single type
 which is shared by all cloze deletions on a note.
 
-As mentioned in the card generation section above, generation of regular
-cards depends on one or more fields on the question being non-empty.
-Cloze deletion note types are generated differently:
+Anki looks for cloze deletions such as `{{c1::text}}` in the note's fields
+and creates a card for each distinct cloze number. Use a replacement such as
+`{{cloze:FieldName}}` on the front template for each field containing cloze
+deletions. Include the same replacements on the back template to reveal the
+answers.
 
-- Anki looks on the front template for one or more cloze replacements,
-  like \{\{cloze:FieldName\}\}.
-
-- It then looks in the FieldName field for all cloze references, like
-  \{\{c1::text\}\}.
-
-- For each separate number, a card will be generated.
+On a particular card, a cloze replacement displays nothing if its field does
+not contain that card's cloze number. For example, if both templates use
+`{{cloze:First}}` and `{{cloze:Second}}`, and the fields contain
+`{{c1::Paris}}` and `{{c2::London}}` respectively, only the `First` replacement
+shows text on card 1, and only the `Second` replacement shows text on card 2.
 
 Because card generation functions differently for cloze deletion cards,
 \{\{cloze:…​\}\} tags can not be used with a regular note type - they
