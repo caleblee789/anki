@@ -60,7 +60,10 @@ fn add_missing_parents(tags: &mut Vec<Tag>) {
 fn tags_to_tree(mut tags: Vec<Tag>) -> TagTreeNode {
     add_missing_parents(&mut tags);
     for tag in &mut tags {
-        tag.name = tag.name.replace("::", "\x1f");
+        // Match right-to-left parent lookup when separators overlap.
+        let mut components = tag.name.rsplit("::").collect::<Vec<_>>();
+        components.reverse();
+        tag.name = components.join("\x1f");
     }
     tags.sort_unstable_by(|a, b| UniCase::new(&a.name).cmp(&UniCase::new(&b.name)));
     let mut top = TagTreeNode::default();
@@ -136,6 +139,12 @@ mod test {
 
     fn leaf(name: &str, level: u32) -> TagTreeNode {
         node(name, level, vec![])
+    }
+
+    #[test]
+    fn tree_preserves_tags_with_three_consecutive_colons() {
+        let tree = tags_to_tree(vec![Tag::new("a:::b".into(), Usn(0))]);
+        assert_eq!(tree, node("", 0, vec![node("a:", 1, vec![leaf("b", 2)])]));
     }
 
     #[test]
